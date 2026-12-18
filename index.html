@@ -61,11 +61,18 @@
         @keyframes twinkleAnim { 0%, 100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.25); } }
         .eid-greeting { display: inline-block; margin-top: 10px; padding: 5px 18px; border-radius: 25px; background: linear-gradient(135deg, rgba(244, 201, 93, 0.28), rgba(255, 255, 255, 0.12)); border: 1.5px solid #f4c95d; color: #fff6d6; font-size: 13.5px; font-weight: 800; position: relative; z-index: 2; box-shadow: 0 0 14px rgba(244, 201, 93, 0.35); }
         .bg-floaters { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-        .floater { position: absolute; top: -40px; font-size: 18px; opacity: 0.22; animation: floatDown linear infinite; }
+        .floater { position: absolute; top: -40px; font-size: 18px; opacity: 0.25; animation: floatDown linear infinite; }
+        .floater.f-big { font-size: 22px; opacity: 0.28; }
+        .floater.f-sm { font-size: 14px; opacity: 0.22; }
         @keyframes floatDown { 0% { transform: translateY(-40px) rotate(0deg); } 100% { transform: translateY(110vh) rotate(360deg); } }
         @media (max-width: 600px) { .l-2, .l-4 { display: none; } .hang-lantern svg { width: 42px; height: 64px; } }
         .confetti-piece { position: fixed; top: -12px; width: 9px; height: 9px; border-radius: 3px; z-index: 999; pointer-events: none; animation: confettiFall 2.2s ease-out forwards; }
         @keyframes confettiFall { to { transform: translateY(105vh) rotate(540deg); opacity: 0; } }
+
+        /* ===== باسورد شريط الإجماليات ===== */
+        .sum-lock-bar { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+        .sum-lock-btn { padding: 6px 14px; border-radius: 20px; border: 1.5px solid var(--line); background: #fff; color: var(--prid); font-weight: 700; font-size: 13px; cursor: pointer; transition: .2s; }
+        .sum-lock-btn:hover { background: var(--bg); }
 
         .main-nav { display: flex; gap: 6px; background: #fff; padding: 6px; border-radius: 16px; box-shadow: 0 6px 20px rgba(30,156,152,.2); position: sticky; top: 8px; z-index: 20; margin-bottom: 16px; }
         .tab { flex: 1; padding: 11px 4px; border: none; border-radius: 12px; background: transparent; color: var(--prid); font-weight: 700; font-size: 13px; cursor: pointer; transition: .2s; }
@@ -174,14 +181,20 @@
     </style>
 </head>
 <body>
-    <!-- عناصر خفيفة جداً بتتحرك في الخلفية -->
+    <!-- زينة رمضان والعيد ماليّة الصفحة كلها بهدوء -->
 <div class="bg-floaters" aria-hidden="true">
-    <span class="floater" style="right:4%; animation-duration:18s; animation-delay:0s;">✨</span>
-    <span class="floater" style="right:18%; animation-duration:24s; animation-delay:4s;">🌙</span>
-    <span class="floater" style="right:36%; animation-duration:21s; animation-delay:8s;">⭐</span>
-    <span class="floater" style="left:32%; animation-duration:26s; animation-delay:2s;">✨</span>
-    <span class="floater" style="left:16%; animation-duration:20s; animation-delay:6s;">🌙</span>
-    <span class="floater" style="left:5%; animation-duration:23s; animation-delay:10s;">⭐</span>
+    <span class="floater f-big" style="right:2%; animation-duration:19s; animation-delay:0s;">🏮</span>
+    <span class="floater f-sm" style="right:10%; animation-duration:15s; animation-delay:2s;">✨</span>
+    <span class="floater f-big" style="right:18%; animation-duration:23s; animation-delay:5s;">🌙</span>
+    <span class="floater f-sm" style="right:27%; animation-duration:17s; animation-delay:1s;">⭐</span>
+    <span class="floater f-sm" style="right:36%; animation-duration:21s; animation-delay:7s;">✨</span>
+    <span class="floater f-big" style="right:45%; animation-duration:25s; animation-delay:3s;">🌙</span>
+    <span class="floater f-sm" style="left:42%; animation-duration:18s; animation-delay:9s;">⭐</span>
+    <span class="floater f-sm" style="left:33%; animation-duration:22s; animation-delay:4s;">✨</span>
+    <span class="floater f-big" style="left:24%; animation-duration:20s; animation-delay:6s;">🏮</span>
+    <span class="floater f-sm" style="left:15%; animation-duration:16s; animation-delay:1s;">⭐</span>
+    <span class="floater f-big" style="left:7%; animation-duration:24s; animation-delay:8s;">🌙</span>
+    <span class="floater f-sm" style="left:2%; animation-duration:19s; animation-delay:3s;">✨</span>
 </div>
 
 <header class="app-header">
@@ -374,7 +387,10 @@
             </select>
             <button type="button" class="btn btn-gray" onclick="loadSavedOrders()">🔄 تحديث</button>
         </div>
-        <div id="orders-summary" class="summary-strip"></div>
+        <div class="sum-lock-bar">
+            <button type="button" id="sum-lock-btn" class="sum-lock-btn" onclick="toggleSummaryLock()">🔒 عرض الإجماليات</button>
+        </div>
+        <div id="orders-summary" class="summary-strip" style="display:none;"></div>
         <div id="orders-list-container"></div>
     </div>
 
@@ -990,6 +1006,31 @@ function filteredKeys() {
         const c = o.customer || {};
         return [c.name, c.phone, c.address, o.notes].some(v => String(v || '').toLowerCase().includes(q));
     });
+}
+
+/* ---------- باسورد شريط الإجماليات ---------- */
+const SUMMARY_PASS = "1912027";
+let summaryUnlocked = false;
+
+function toggleSummaryLock() {
+    const strip = document.getElementById('orders-summary');
+    const btn = document.getElementById('sum-lock-btn');
+    if (summaryUnlocked) {
+        summaryUnlocked = false;
+        strip.style.display = 'none';
+        btn.innerText = '🔒 عرض الإجماليات';
+        return;
+    }
+    const p = prompt('اكتب باسورد عرض الإجماليات:');
+    if (p === null) return;
+    if (p.trim() === SUMMARY_PASS) {
+        summaryUnlocked = true;
+        strip.style.display = 'grid';
+        btn.innerText = '🔓 إخفاء الإجماليات';
+        updateSummary(filteredKeys());
+    } else {
+        toast('الباسورد غلط ❌');
+    }
 }
 
 function updateSummary(keys) {
